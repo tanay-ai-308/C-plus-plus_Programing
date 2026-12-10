@@ -47,19 +47,19 @@ void Fun2()
  *   when fun2 is called only once    |	   when Fun2 is called twise  
  *
  *
- *	In Main.		      |		In Main.
+ *	In Main.		      	  |		In Main.
 	Calling Fun1.		      |		Calling Fun1.
-	In Fun1.		      |		In Fun1.
+	In Fun1.		      	  |		In Fun1.
 	In Constructor.		      |		In Constructor.
 	Leaving Fun1.		      |		Leaving Fun1.
 	In Distructor.		      |		In Distructor.
 	Calling Fun2.		      |		Calling Fun2.
-	In Fun2.		      |		In Fun2.
+	In Fun2.		     	  |		In Fun2.
 	In Constructor.		      |		In Constructor.			//only one time object gets created(means constructor is called)
 	Leaving Fun2.		      |		Leaving Fun2.
 	Leaving Main.		      |		Calling Fun2 Again...
 	In Distructor.		      |		In Fun2.
-				      |		Leaving Fun2.
-				      |		Leaving Main.
-				      |		In Distructor.			//when program gets terminated object call distructor.
+				      		  |		Leaving Fun2.
+				    		  |		Leaving Main.
+				      		  |		In Distructor.			//when program gets terminated object call distructor.
 */
