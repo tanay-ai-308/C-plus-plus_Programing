@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Understanding CMake - C++ Build System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f6fa;
+            color: #263238;
+            line-height: 1.7;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #cbd5e1;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            color: #1d4ed8;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #dbeafe;
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            color: #334155;
+            margin: 20px 0 10px;
+        }
+
+        p {
+            margin: 10px 0;
+        }
+
+        ul, ol {
+            margin: 10px 0 10px 25px;
+        }
+
+        li {
+            margin-bottom: 7px;
+        }
+
+        code {
+            font-family: Consolas, monospace;
+            background: #e2e8f0;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+
+        .note {
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .warning {
+            background: #fff7ed;
+            border-left: 4px solid #f97316;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #dbeafe;
+        }
+
+        .flow {
+            background: #f1f5f9;
+            padding: 18px;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .arrow {
+            color: #2563eb;
+            font-size: 22px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #172554;
+            color: white;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 650px) {
+            header h1 {
+                font-size: 26px;
+            }
+
+            section {
+                padding: 17px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Understanding CMake</h1>
+    <p>C++ Build System - Bank Management System</p>
+</header>
+
+<main>
+
+    <!-- INTRODUCTION -->
+
+    <section>
+        <h2>1. What is CMake?</h2>
+
+        <p>
+            CMake is a <strong>build-system generator</strong>
+            used to manage the compilation and building of software projects.
+        </p>
+
+        <p>
+            It tells a build system which source files, header directories,
+            libraries and compiler settings are required to build a project.
+        </p>
+
+        <div class="note">
+            <strong>Important:</strong>
+            CMake is not a compiler. It generates build instructions
+            for tools such as Ninja or Make.
+        </div>
+
+        <h3>Why do we need CMake?</h3>
+
+        <p>Consider our Bank Management System:</p>
+
+        <pre><code>Bank-Management-System/
+|
+|-- include/
+|   |-- Bank.h
+|   |-- Branch.h
+|
+|-- src/
+|   |-- main.cpp
+|   |-- Bank.cpp
+|   |-- Branch.cpp
+|
+|-- CMakeLists.txt</code></pre>
+
+        <p>
+            Without CMake, we must manually specify every source file
+            in our compiler command.
+        </p>
+
+        <pre><code>g++ -std=c++17 -Iinclude \
+src/main.cpp src/Bank.cpp src/Branch.cpp \
+-o BankSystem</code></pre>
+
+        <p>
+            As the project grows, maintaining this command becomes
+            difficult. CMake helps organize the build configuration.
+        </p>
+    </section>
+
+
+    <!-- WORKFLOW -->
+
+    <section>
+        <h2>2. How CMake Works</h2>
+
+        <div class="flow">
+            CMakeLists.txt
+            <div class="arrow">↓</div>
+            CMake Configuration
+            <div class="arrow">↓</div>
+            Build-system Generation
+            <div class="arrow">↓</div>
+            Build Tool (Ninja / Make)
+            <div class="arrow">↓</div>
+            Compiler and Linker
+            <div class="arrow">↓</div>
+            BankSystem.exe
+        </div>
+
+        <h3>Three important stages</h3>
+
+        <ol>
+            <li>
+                <strong>Configuration:</strong>
+                CMake reads CMakeLists.txt and checks project settings.
+            </li>
+
+            <li>
+                <strong>Generation:</strong>
+                CMake generates build instructions for a supported
+                build tool.
+            </li>
+
+            <li>
+                <strong>Build:</strong>
+                The build tool executes those instructions.
+                The compiler compiles source files and the linker
+                combines the required object files and libraries.
+            </li>
+        </ol>
+
+        <h3> Important Note </h3>
+
+        <ul> 
+            <li>
+                During Bulid the Command <strong>"cmake -S . -B build"</strong> is used.
+            </li>
+            <li>
+                This Command <strong>By default search </strong><I>"CMakeLists.txt"</I> file.
+            </li>
+            <li>
+                So, The file name is Used as CMakeLists.
+            </li>
+        </ul>
+    </section>
+
+
+    <!-- CMAKE FILE -->
+
+    <section>
+        <h2>3. Our CMakeLists.txt File</h2>
+
+        <p>
+            This is the CMake configuration file for our
+            Bank Management System.
+        </p>
+
+        <pre><code># ============================================================
+# Bank Management System - CMake Configuration
+# ============================================================
+
+
+# Specifies the minimum CMake version required.
+cmake_minimum_required(VERSION 3.16)
+
+
+# Defines the project name.
+project(BankManagementSystem)
+
+
+# Specifies the C++ language standard.
+set(CMAKE_CXX_STANDARD 17)
+
+
+# Makes the requested C++ standard mandatory.
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+
+# Creates the executable target.
+add_executable(BankSystem
+    src/main.cpp
+    src/Bank.cpp
+    src/Branch.cpp
+)
+
+
+# Specifies the header file directory for this target.
+target_include_directories(BankSystem PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+)</code></pre>
+
+        <div class="note">
+            The comments explain the purpose of each command.
+            CMake ignores lines beginning with <code>#</code>.
+        </div>
+    </section>
+
+
+    <!-- COMMAND EXPLANATIONS -->
+
+    <section>
+        <h2>4. Understanding Each CMake Command</h2>
+
+        <h3>4.1 cmake_minimum_required()</h3>
+
+        <pre><code>cmake_minimum_required(VERSION 3.16)</code></pre>
+
+        <p>
+            Specifies the minimum CMake version required to configure
+            the project.
+        </p>
+
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><code>VERSION</code></td>
+                <td>Indicates that we are specifying a version requirement.</td>
+            </tr>
+            <tr>
+                <td><code>3.16</code></td>
+                <td>The minimum required CMake version.</td>
+            </tr>
+        </table>
+
+        <p>
+            <strong>Why?</strong>
+            We specify a minimum version so the project uses
+            a CMake version that supports the commands and behavior
+            expected by our configuration.
+        </p>
+
+
+        <h3>4.2 project()</h3>
+
+        <pre><code>project(BankManagementSystem)</code></pre>
+
+        <p>
+            Defines the project name and initializes project-level
+            settings.
+        </p>
+
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><code>BankManagementSystem</code></td>
+                <td>Name assigned to our project.</td>
+            </tr>
+        </table>
+
+        <p>
+            <strong>Why?</strong>
+            CMake uses the project name for project metadata
+            and related configuration.
+        </p>
+
+
+        <h3>4.3 set()</h3>
+
+        <pre><code>set(CMAKE_CXX_STANDARD 17)</code></pre>
+
+        <p>
+            The <code>set()</code> command assigns a value
+            to a CMake variable.
+        </p>
+
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><code>CMAKE_CXX_STANDARD</code></td>
+                <td>Built-in CMake variable controlling the C++ standard.</td>
+            </tr>
+            <tr>
+                <td><code>17</code></td>
+                <td>Requests the C++17 standard.</td>
+            </tr>
+        </table>
+
+        <p>
+            <strong>Why?</strong>
+            We want our project to use C++17 features and language rules.
+        </p>
+
+
+        <h3>4.4 CMAKE_CXX_STANDARD_REQUIRED</h3>
+
+        <pre><code>set(CMAKE_CXX_STANDARD_REQUIRED ON)</code></pre>
+
+        <p>
+            Makes the requested C++ standard mandatory.
+        </p>
+
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><code>CMAKE_CXX_STANDARD_REQUIRED</code></td>
+                <td>Controls whether the requested standard is required.</td>
+            </tr>
+            <tr>
+                <td><code>ON</code></td>
+                <td>Enables the requirement.</td>
+            </tr>
+        </table>
+
+        <p>
+            <strong>Why?</strong>
+            It prevents CMake from silently falling back to an older
+            supported C++ standard when the requested standard
+            is unavailable.
+        </p>
+
+        <div class="warning">
+            This setting does not install a compiler or guarantee
+            that the compiler supports C++17.
+        </div>
+
+
+        <h3>4.5 add_executable()</h3>
+
+        <pre><code>add_executable(BankSystem
+    src/main.cpp
+    src/Bank.cpp
+    src/Branch.cpp
+)</code></pre>
+
+        <p>
+            Defines an executable build target.
+        </p>
+
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><code>BankSystem</code></td>
+                <td>Name of the executable target.</td>
+            </tr>
+            <tr>
+                <td><code>src/main.cpp</code></td>
+                <td>Contains the main() function.</td>
+            </tr>
+            <tr>
+                <td><code>src/Bank.cpp</code></td>
+                <td>Contains Bank class implementation.</td>
+            </tr>
+            <tr>
+                <td><code>src/Branch.cpp</code></td>
+                <td>Contains Branch class implementation.</td>
+            </tr>
+        </table>
+
+        <p>
+            <strong>Why?</strong>
+            The compiler needs the source files containing
+            our program's implementation. The linker combines
+            their compiled output into the final executable.
+        </p>
+
+
+        <h3>4.6 target_include_directories()</h3>
+
+        <pre><code>target_include_directories(BankSystem PRIVATE
+    ${PROJECT_SOURCE_DIR}/include
+)</code></pre>
+
+        <p>
+            Specifies directories that the compiler should search
+            when resolving header-file includes for a target.
+        </p>
+
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><code>BankSystem</code></td>
+                <td>The target receiving this configuration.</td>
+            </tr>
+            <tr>
+                <td><code>PRIVATE</code></td>
+                <td>The include directory applies to BankSystem itself
+                    and is not propagated to consumers of this target.</td>
+            </tr>
+            <tr>
+                <td><code>${PROJECT_SOURCE_DIR}</code></td>
+                <td>Built-in variable containing the top-level
+                    source directory of the project.</td>
+            </tr>
+            <tr>
+                <td><code>/include</code></td>
+                <td>The folder containing our header files.</td>
+            </tr>
+        </table>
+
+        <p>
+            <strong>Why?</strong>
+            Our header files are stored separately from source files.
+            This command tells the compiler where to find them.
+        </p>
+
+        <p>For example, in Bank.cpp:</p>
+
+        <pre><code>#include "Bank.h"</code></pre>
+
+        <p>
+            The compiler can find <code>Bank.h</code> in the
+            project's include directory.
+        </p>
+
+    </section>
+
+
+    <!-- BUILD TOOLS -->
+
+    <section>
+        <h2>5. Difference Between CMake, Compiler, Linker and Build Tool</h2>
+
+        <table>
+            <tr>
+                <th>Tool</th>
+                <th>Responsibility</th>
+            </tr>
+            <tr>
+                <td>CMake</td>
+                <td>Generates build instructions.</td>
+            </tr>
+            <tr>
+                <td>Compiler (GCC, MSVC, Clang)</td>
+                <td>Compiles C++ source code into object code.</td>
+            </tr>
+            <tr>
+                <td>Linker</td>
+                <td>Combines object files and libraries into an executable or library.</td>
+            </tr>
+            <tr>
+                <td>Make / Ninja</td>
+                <td>Executes the generated build instructions.</td>
+            </tr>
+        </table>
+
+        <div class="note">
+            Remember: CMake generates the build system.
+            It does not replace the compiler or linker.
+        </div>
+    </section>
+
+
+    <!-- PROJECT STRUCTURE -->
+
+    <section>
+        <h2>6. Final Project Structure</h2>
+
+        <pre><code>Bank-Management-System/
+|
+|-- CMakeLists.txt
+|
+|-- include/
+|   |-- Bank.h
+|   |-- Branch.h
+|
+|-- src/
+|   |-- main.cpp
+|   |-- Bank.cpp
+|   |-- Branch.cpp
+|
+|-- build/
+    |-- Generated build files
+    |-- Executable output</code></pre>
+
+        <h3>Folder responsibilities</h3>
+
+        <ul>
+            <li><strong>include:</strong> Header files containing class declarations.</li>
+            <li><strong>src:</strong> C++ source files containing implementations.</li>
+            <li><strong>build:</strong> Generated build files and build output.</li>
+            <li><strong>CMakeLists.txt:</strong> Build configuration.</li>
+        </ul>
+    </section>
+
+
+    <!-- COMPILATION -->
+
+    <section>
+        <h2>7. Building Our Project</h2>
+
+        <p>
+            Open a terminal in the Bank Management System
+            root directory.
+        </p>
+
+        <h3>Step 1: Configure the project</h3>
+
+        <pre><code>cmake -S . -B build</code></pre>
+
+        <ul>
+            <li><code>cmake</code> invokes CMake.</li>
+            <li><code>-S .</code> specifies the current directory as the source directory.</li>
+            <li><code>-B build</code> specifies the build directory.</li>
+        </ul>
+
+        <h3>Step 2: Build the project</h3>
+
+        <pre><code>cmake --build build</code></pre>
+
+        <p>
+            Builds the configured project using the generated
+            build system.
+        </p>
+
+        <h3>Step 3: Run the executable</h3>
+
+        <p>For a typical MinGW build on Windows:</p>
+
+        <pre><code>.\build\BankSystem.exe</code></pre>
+
+        <p>
+            Depending on the selected generator and configuration,
+            the executable may instead be inside a configuration
+            subdirectory such as <code>build/Debug/</code>.
+        </p>
+
+        <div class="warning">
+            If CMake reports that no compiler is available,
+            install a C++ compiler and ensure it is available
+            in your environment. You may also need to configure
+            the appropriate CMake generator.
+        </div>
+    </section>
+
+
+    <!-- GLOSSARY -->
+
+    <section>
+        <h2>8. Important Terminology</h2>
+
+        <table>
+            <tr>
+                <th>Term</th>
+                <th>Meaning</th>
+            </tr>
+            <tr>
+                <td>Build</td>
+                <td>Process of producing an executable or library.</td>
+            </tr>
+            <tr>
+                <td>Source file</td>
+                <td>A file containing program implementation, usually .cpp.</td>
+            </tr>
+            <tr>
+                <td>Header file</td>
+                <td>A file containing declarations and interfaces, usually .h or .hpp.</td>
+            </tr>
+            <tr>
+                <td>Compiler</td>
+                <td>Translates source code into object code.</td>
+            </tr>
+            <tr>
+                <td>Linker</td>
+                <td>Combines compiled code and required libraries.</td>
+            </tr>
+            <tr>
+                <td>Executable</td>
+                <td>A program that can be run by the operating system.</td>
+            </tr>
+            <tr>
+                <td>Generator</td>
+                <td>Creates build-system files for tools such as Ninja or Make.</td>
+            </tr>
+            <tr>
+                <td>Target</td>
+                <td>A build output or logical build unit defined in CMake.</td>
+            </tr>
+            <tr>
+                <td>PRIVATE</td>
+                <td>A target usage requirement that is not propagated to consumers.</td>
+            </tr>
+        </table>
+    </section>
+
+
+    <!-- SUMMARY -->
+
+    <section>
+        <h2>9. Final Summary</h2>
+
+        <ul>
+            <li>CMake manages the build configuration of C++ projects.</li>
+            <li>CMakeLists.txt contains the build instructions.</li>
+            <li>add_executable() defines an executable target.</li>
+            <li>target_include_directories() specifies header search paths.</li>
+            <li>CMAKE_CXX_STANDARD selects the C++ language standard.</li>
+            <li>The compiler and linker still perform the actual compilation and linking.</li>
+            <li>CMake is especially useful for large projects with multiple source files and dependencies.</li>
+        </ul>
+
+        <div class="note">
+            <strong>Our next practical goal:</strong>
+            Complete the Bank and Branch class integration
+            and build the project using CMake.
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>Bank Management System | C++ Learning Project</p>
+    <p>Learning C++ | OOP | Build Systems | CMake</p>
+</footer>
+
+</body>
+</html>

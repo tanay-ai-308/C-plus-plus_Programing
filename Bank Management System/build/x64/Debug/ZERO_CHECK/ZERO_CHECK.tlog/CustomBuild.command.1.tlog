@@ -1,0 +1,10 @@
+^D:\DESKTOP\PROJECT\BANK_MANAGEMENT_SYSTEM\BUILD\CMAKEFILES\9740CCD25C202885F162384FB20DFFCE\GENERATE.STAMP.RULE
+setlocal
+D:\1_Cmake\cmake-4.5.1-windows-x86_64\cmake-4.5.1-windows-x86_64\bin\cmake.exe -SD:/Desktop/PROJECT/Bank_Management_System -BD:/Desktop/PROJECT/Bank_Management_System/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/Desktop/PROJECT/Bank_Management_System/build/BankManagementSystem.slnx
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
